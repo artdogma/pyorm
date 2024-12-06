@@ -89,7 +89,7 @@ def test_select_many(db_connection):
 def test_select_many_none(db_connection):
     mb = Mybatis(db_connection, "mapper")
     ret = mb.select_many('testBasicNone', {})
-    assert len(ret) == 0
+    assert ret is None
 
 def test_update(db_connection):
     mb = Mybatis(db_connection, "mapper")
