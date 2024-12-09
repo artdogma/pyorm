@@ -2,18 +2,26 @@ import pytest
 import mysql.connector
 
 from mybatis import Mybatis
-
+from mybatis import ConnectionFactory
 
 @pytest.fixture(scope="function")
 def db_connection():
     # 配置数据库连接
-    connection = mysql.connector.connect(
-        host="localhost",
-        user="mybatis",
-        password="mybatis",
-        database="mybatis",
-        autocommit=False,
-    )
+    # connection = mysql.connector.connect(
+    #     host="localhost",
+    #     user="mybatis",
+    #     password="mybatis",
+    #     database="mybatis",
+    #     autocommit=False,
+    # )
+    connection = ConnectionFactory.get_connection(
+            dbms_name='mysql',
+            host="localhost",
+            user="mybatis",
+            password="mybatis",
+            database="mybatis",
+            autocommit=False,
+        )
     connection.start_transaction()
     cursor = connection.cursor()
     cursor.execute("DROP TABLE IF EXISTS fruits")
