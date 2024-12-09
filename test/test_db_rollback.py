@@ -1,18 +1,19 @@
 import pytest
 import mysql.connector
 
-from mybatis import Mybatis
+import mybatis.errors
+from mybatis import Mybatis, ConnectionFactory
 
 
 @pytest.fixture(scope="function")
 def db_connection():
     # 配置数据库连接
-    connection = mysql.connector.connect(
+    connection = ConnectionFactory.get_connection(
+        dbms_name="mysql",
         host="localhost",
         user="mybatis",
         password="mybatis",
-        database="mybatis",
-        autocommit=False,
+        database="mybatis"
     )
     connection.start_transaction()
     cursor = connection.cursor()
@@ -43,7 +44,7 @@ def test_db_rollback_error_table(db_connection):
 
     try:
         insert()
-    except mysql.connector.errors.Error as err:
+    except mybatis.errors.DatabaseError as err:
         assert True
 
     @mb.Delete("DELETE FROM fruits2 WHERE id=1")
@@ -52,7 +53,7 @@ def test_db_rollback_error_table(db_connection):
 
     try:
         delete()
-    except mysql.connector.errors.Error as err:
+    except mybatis.errors.DatabaseError as err:
         assert True
 
     @mb.Delete("UPDATE fruits2 SET name='Candy' WHERE id=1")
@@ -61,22 +62,22 @@ def test_db_rollback_error_table(db_connection):
 
     try:
         update()
-    except mysql.connector.errors.Error as err:
+    except mybatis.errors.DatabaseError as err:
         assert True
 
 def test_db_rollback_error_table2(db_connection):
     mb = Mybatis(db_connection, "mapper")
     try:
         mb.insert("testDBRollbackInsert", {})
-    except mysql.connector.errors.Error as err:
+    except mybatis.errors.DatabaseError as err:
         assert True
 
     try:
         mb.delete("testDBRollbackDelete", {})
-    except mysql.connector.errors.Error as err:
+    except mybatis.errors.DatabaseError as err:
         assert True
 
     try:
         mb.update("testDBRollbackUpdate", {})
-    except mysql.connector.errors.Error as err:
+    except mybatis.errors.DatabaseError as err:
         assert True
