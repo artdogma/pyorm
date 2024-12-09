@@ -201,7 +201,7 @@ def test_delete(postgresql_db_connection):
     assert ret[0]['price'] == 100
 
 def test_insert(postgresql_db_connection):
-    mb = Mybatis(postgresql_db_connection, "mapper", postgresql_primary_key_name="id")
+    mb = Mybatis(postgresql_db_connection, "mapper")
 
     @mb.SelectMany("SELECT * FROM fruits")
     def select_many():
